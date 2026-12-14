@@ -164,14 +164,14 @@ const Dashboard: React.FC = () => {
                 <span>{file ? file.name : 'Browse Files'}</span>
               </label>
 
-              <label className="cursor-pointer group relative inline-flex items-center justify-center px-8 py-3 font-semibold text-white transition-all bg-primary rounded-xl hover:bg-primaryHover">
+              <label className="cursor-pointer group relative inline-flex max-w-xs items-center justify-center px-8 py-3 font-semibold text-white transition-all bg-primary rounded-xl hover:bg-primaryHover">
                 <input
                   type="file"
                   accept=".srt,.vtt,.ass,.ssa,.sbv,text/vtt"
                   className="hidden"
                   onChange={(e) => setSubtitle(e.target.files?.[0] || null)}
                 />
-                <span className='truncate'>{subtitle ? subtitle.name : 'Browse Subtitles (Optional)'}</span>
+                <span className="min-w-0 truncate">{subtitle ? subtitle.name : 'Browse Subtitles (Optional)'}</span>
               </label>
             </div>
           </div>
