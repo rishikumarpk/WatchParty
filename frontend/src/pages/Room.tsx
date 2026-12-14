@@ -10,6 +10,7 @@ const Room: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const file = location.state?.file as File;
+  const subtitle = location.state?.subtitle as File || null;
   const [socketConnected, setSocketConnected] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -73,7 +74,7 @@ const Room: React.FC = () => {
             </div>
             <span className="hidden sm:inline">WatchTogether</span>
           </Link>
-          
+
           <div className="ml-4 flex items-center bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 space-x-2">
             <span className="text-textMuted text-sm font-medium">Room Key:</span>
             <span className="text-white font-mono text-sm tracking-widest">{roomId}</span>
@@ -84,7 +85,7 @@ const Room: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-4">
-          <button 
+          <button
             onClick={() => setIsChatOpen(!isChatOpen)}
             className={`flex items-center space-x-2 px-4 py-2 rounded-lg font-medium transition-colors ${isChatOpen ? 'bg-primary text-white' : 'bg-white/10 text-white hover:bg-white/20'}`}
           >
@@ -102,7 +103,7 @@ const Room: React.FC = () => {
       <div className="flex-1 flex flex-col md:flex-row pt-20 overflow-hidden">
         {/* Video Player */}
         <div className="flex-1 bg-black relative flex items-center justify-center">
-          <VideoPlayer file={file} roomId={roomId} />
+          <VideoPlayer file={file} subtitle={subtitle || null} roomId={roomId} />
         </div>
 
         {/* Chat Box */}

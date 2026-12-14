@@ -10,6 +10,7 @@ import { supabase, syncWithBackend } from '../services/supabase';
 
 const Dashboard: React.FC = () => {
   const [file, setFile] = useState<File | null>(null);
+  const [subtitle, setSubtitle] = useState<File | null>(null);
   const [roomCode, setRoomCode] = useState('');
   const [error, setError] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -68,11 +69,11 @@ const Dashboard: React.FC = () => {
     if (!file) return setError('Please select a video file first');
     setIsProcessing(true);
     setError('');
-    
+
     try {
       const hash = await generateVideoHash(file);
       const { data } = await api.post('/rooms/create', { video_hash: hash });
-      navigate(`/room/${data.room_code}`, { state: { file } });
+      navigate(`/room/${data.room_code}`, { state: { file, subtitle } });
     } catch (err: any) {
       setError(err.response?.data?.error || 'Failed to create room');
     } finally {
@@ -89,12 +90,12 @@ const Dashboard: React.FC = () => {
     try {
       const hash = await generateVideoHash(file);
       const { data } = await api.get(`/rooms/${roomCode}`);
-      
+
       if (data.room.video_hash !== hash) {
         throw new Error('Video files do not match. Please select the correct video.');
       }
-      
-      navigate(`/room/${roomCode}`, { state: { file } });
+
+      navigate(`/room/${roomCode}`, { state: { file, subtitle } });
     } catch (err: any) {
       setError(err.response?.data?.error || err.message || 'Failed to join room');
     } finally {
@@ -152,16 +153,27 @@ const Dashboard: React.FC = () => {
             </div>
             <h2 className="text-xl font-semibold mb-2">Select Video File</h2>
             <p className="text-textMuted mb-6 text-sm">Choose the local video file you want to watch. The file stays on your computer.</p>
-            
-            <label className="cursor-pointer group relative inline-flex items-center justify-center px-8 py-3 font-semibold text-white transition-all bg-primary rounded-xl hover:bg-primaryHover">
-              <input 
-                type="file" 
-                accept="video/*" 
-                className="hidden" 
-                onChange={(e) => setFile(e.target.files?.[0] || null)}
-              />
-              <span>{file ? file.name : 'Browse Files'}</span>
-            </label>
+            <div className="flex flex-col items-center gap-4">
+              <label className="cursor-pointer group relative inline-flex items-center justify-center px-8 py-3 font-semibold text-white transition-all bg-primary rounded-xl hover:bg-primaryHover">
+                <input
+                  type="file"
+                  accept="video/*"
+                  className="hidden"
+                  onChange={(e) => setFile(e.target.files?.[0] || null)}
+                />
+                <span>{file ? file.name : 'Browse Files'}</span>
+              </label>
+
+              <label className="cursor-pointer group relative inline-flex items-center justify-center px-8 py-3 font-semibold text-white transition-all bg-primary rounded-xl hover:bg-primaryHover">
+                <input
+                  type="file"
+                  accept=".srt,.vtt,.ass,.ssa,.sbv,text/vtt"
+                  className="hidden"
+                  onChange={(e) => setSubtitle(e.target.files?.[0] || null)}
+                />
+                <span className='truncate'>{subtitle ? subtitle.name : 'Browse Subtitles (Optional)'}</span>
+              </label>
+            </div>
           </div>
 
           {/* Actions */}
@@ -170,7 +182,7 @@ const Dashboard: React.FC = () => {
               <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
                 <Plus className="text-primary" /> Create New Room
               </h3>
-              <button 
+              <button
                 onClick={handleCreateRoom}
                 disabled={isProcessing}
                 className="w-full py-3 font-semibold text-primary transition-all bg-primary/10 border border-primary/30 rounded-xl hover:bg-primary/20 disabled:opacity-50"
@@ -191,7 +203,7 @@ const Dashboard: React.FC = () => {
                   placeholder="Room Code (e.g. ABC123)"
                   className="flex-1 px-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-textMain"
                 />
-                <button 
+                <button
                   onClick={handleJoinRoom}
                   disabled={isProcessing || !roomCode}
                   className="px-6 py-3 font-semibold text-white transition-all bg-primary rounded-xl hover:bg-primaryHover disabled:opacity-50"
@@ -205,39 +217,41 @@ const Dashboard: React.FC = () => {
       </div>
 
       {/* Settings Modal */}
-      {isSettingsOpen && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-surface/90 border border-white/10 rounded-2xl p-6 shadow-2xl relative">
-            <button onClick={() => setIsSettingsOpen(false)} className="absolute top-4 right-4 text-textMuted hover:text-white">
-              <X size={24} />
-            </button>
-            <h2 className="text-2xl font-bold text-white mb-6">Profile Settings</h2>
-            <form onSubmit={handleUpdateSettings} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-textMuted mb-2">Avatar</label>
-                <AvatarPicker selectedAvatar={editAvatarId} onSelect={setEditAvatarId} />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-textMuted mb-2">Display Name</label>
-                <input
-                  type="text"
-                  value={editDisplayName}
-                  onChange={(e) => setEditDisplayName(e.target.value)}
-                  className="w-full px-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary transition-all text-textMain"
-                  required
-                />
-              </div>
-              <button
-                type="submit"
-                className="w-full py-3 mt-4 font-semibold text-white transition-all bg-primary rounded-xl hover:bg-primaryHover shadow-lg shadow-primary/20 active:scale-95"
-              >
-                Save Changes
+      {
+        isSettingsOpen && (
+          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+            <div className="w-full max-w-md bg-surface/90 border border-white/10 rounded-2xl p-6 shadow-2xl relative">
+              <button onClick={() => setIsSettingsOpen(false)} className="absolute top-4 right-4 text-textMuted hover:text-white">
+                <X size={24} />
               </button>
-            </form>
+              <h2 className="text-2xl font-bold text-white mb-6">Profile Settings</h2>
+              <form onSubmit={handleUpdateSettings} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-textMuted mb-2">Avatar</label>
+                  <AvatarPicker selectedAvatar={editAvatarId} onSelect={setEditAvatarId} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-textMuted mb-2">Display Name</label>
+                  <input
+                    type="text"
+                    value={editDisplayName}
+                    onChange={(e) => setEditDisplayName(e.target.value)}
+                    className="w-full px-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary transition-all text-textMain"
+                    required
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full py-3 mt-4 font-semibold text-white transition-all bg-primary rounded-xl hover:bg-primaryHover shadow-lg shadow-primary/20 active:scale-95"
+                >
+                  Save Changes
+                </button>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
-    </div>
+        )
+      }
+    </div >
   );
 };
 

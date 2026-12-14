@@ -29,9 +29,12 @@ export interface SyncResult {
 /**
  * Synchronize Supabase session with application backend and local storage
  */
+
+//Creating an anonymous function
 export const syncWithBackend = async (
   session: Session,
   profile?: { display_name?: string; avatar_id?: string }
+  //Typescript defines the return datatype
 ): Promise<SyncResult> => {
   const payload = {
     access_token: session.access_token,
@@ -41,6 +44,7 @@ export const syncWithBackend = async (
 
   const { data } = await api.post('/auth/supabase-sync', payload);
 
+  //stores in browser local storage.
   localStorage.setItem('token', data.token);
   localStorage.setItem('user', JSON.stringify(data.user));
 

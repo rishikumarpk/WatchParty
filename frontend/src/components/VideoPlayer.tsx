@@ -3,12 +3,14 @@ import { socketService } from '../services/socket';
 
 interface VideoPlayerProps {
   file: File;
+  subtitle?: File | null;
   roomId: string;
 }
 
-const VideoPlayer: React.FC<VideoPlayerProps> = ({ file, roomId }) => {
+const VideoPlayer: React.FC<VideoPlayerProps> = ({ file, subtitle, roomId }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoUrl, setVideoUrl] = useState<string>('');
+  const [subtitleUrl, setSubtitleUrl] = useState<string>('');
   const isRemoteUpdateRef = useRef(false);
   const ignoreSeekUntilRef = useRef<number>(0);
 
@@ -19,6 +21,16 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ file, roomId }) => {
   }, [file]);
 
   useEffect(() => {
+    if (!subtitle) {
+      setSubtitleUrl('');
+      return;
+    }
+    const url = URL.createObjectURL(subtitle);
+    setSubtitleUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [subtitle]);
+
+  useEffect(() => {
     const socket = socketService.socket;
     const video = videoRef.current;
     if (!socket || !video) return;
@@ -27,18 +39,18 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ file, roomId }) => {
     const handleRoomState = (state: any) => {
       isRemoteUpdateRef.current = true;
       ignoreSeekUntilRef.current = Date.now() + 1000;
-      
+
       const delay = (Date.now() - state.serverTimestamp) / 1000;
       const targetTime = state.currentTime + delay;
-      
+
       video.currentTime = targetTime;
-      
+
       if (state.playing) {
         video.play().catch(console.error);
       } else {
         video.pause();
       }
-      
+
       setTimeout(() => { isRemoteUpdateRef.current = false; }, 100);
     };
 
@@ -145,7 +157,17 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ file, roomId }) => {
         onPause={onPause}
         onSeeked={onSeeked}
         className="max-w-full max-h-full outline-none shadow-2xl"
-      />
+      >
+        {subtitleUrl && (
+          <track
+            kind="subtitles"
+            src={subtitleUrl}
+            srcLang="en"
+            label="Subtitles"
+            default
+          />
+        )}
+      </video>
     </div>
   );
 };

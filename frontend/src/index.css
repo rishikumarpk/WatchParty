@@ -7,3 +7,10 @@
     @apply antialiased overflow-x-hidden;
   }
 }
+
+video::cue {
+  background-color: rgba(0, 0, 0, 0.3);
+  color: #ffffff;
+  font-weight: bold;
+  font-family: "Times New Roman", Times, serif;
+}
